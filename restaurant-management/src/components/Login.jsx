@@ -27,6 +27,15 @@ function Login() {
             seterror(data.message);
         };
     };
+
+    const inputClass =
+        "w-full rounded-lg border border-white/10 bg-slate-900/80 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400/60 focus:ring-1 focus:ring-emerald-400/40";
+    const roleClass = (r) =>
+        `flex-1 cursor-pointer rounded-lg border py-2.5 text-center text-sm font-medium transition ${status === r
+            ? "border-emerald-400/60 bg-emerald-400/10 text-emerald-400"
+            : "border-white/10 bg-slate-900/80 text-slate-300 hover:border-white/30"
+        }`;
+
     return (
 
         <div className="relative min-h-screen isolate ">
@@ -50,39 +59,47 @@ function Login() {
                 />
             </div>
 
-
-
-            <section className="flex items-center justify-center min-h-screen relative z-5">
-
-                <div className="w-[40%] min-h-[50vh] relative shadow-xl rounded-[13px] text-white bg-[#c6cbf4]/20 backdrop-blur-[18px]" >
+            <section className="relative z-10 flex min-h-screen items-center justify-center px-6">
+                <div className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900/70 p-8 text-white backdrop-blur-md">
                     <form onSubmit={handlesubmit}>
-                        <h1 className="text-center m-5 font-bold text-[30px]">Login</h1>
-                        <div className="flex flex-col gap-2 m-4">
-                            <label className="text-[20px]" htmlFor="">Email</label>
-                            <input className="w-full border-2 border-[#e6e619] h-[37px] rounded-[8px] px-4" type="email" value={Email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
-                            <label className="text-[20px]" htmlFor="">password</label>
-                            <input className="w-full border-2 border-[#e6e619] h-[37px] rounded-[8px] px-4" type="password" placeholder="Password" value={password} onChange={(e) => setpassword(e.target.value)} required />
-                        </div>
-                        <div className="text-center p-10 flex items-center   w-full  justify-center gap-8 ">
-                            <div onClick={() => setstatus("Employee")} className={`border-2 rounded-[15px] cursor-pointer w-40 p-6 ${status === "Employee" ? "border-[#add63c]" : "border-[#fafafa]"}`}>Employee</div>
-                            <div onClick={() => setstatus("Admin")} className={`border-2 rounded-[15px] cursor-pointer w-40 p-6 ${status === "Admin" ? "border-[#add63c]" : "border-[#fafafa]"}`}>Admin</div>
+                        <h1 className="text-3xl font-bold">Login</h1>
+                        <p className="mt-2 text-sm text-slate-400">Log in to manage your restaurant.</p>
 
-                        </div>
-                        <div className="text-center w-full">
-                            {status === "Employee" && <p>Don't have an account <Link to={"/register"} className="cursor-pointer hover:text-[#1b33bf]">Register</Link></p>}
-                        </div>
+                        <div className="mt-8 space-y-5">
+                            <div>
+                                <label className="mb-1.5 block text-sm text-slate-300" htmlFor="email">Email</label>
+                                <input id="email" className={inputClass} type="email" value={Email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
+                            </div>
+                            <div>
+                                <label className="mb-1.5 block text-sm text-slate-300" htmlFor="password">Password</label>
+                                <input id="password" className={inputClass} type="password" placeholder="Password" value={password} onChange={(e) => setpassword(e.target.value)} required />
+                            </div>
 
-                        <div className="text-center w-full">
-                            {error && (
-                                <p style={{ color: "red" }}>
-                                    {error}
-                                </p>
-                            )}
+                            <div>
+                                <span className="mb-1.5 block text-sm text-slate-300">Log in as</span>
+                                <div className="flex gap-3">
+                                    <div onClick={() => setstatus("Employee")} className={roleClass("Employee")}>Employee</div>
+                                    <div onClick={() => setstatus("Admin")} className={roleClass("Admin")}>Admin</div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="flex justify-between   inset-x-0 bottom-10 m-10">
-                            <button className="p-4 rounded-[14px] text-[18px] bg-[#6a64ff] w-[30%] transition-all duration-300 ease-in-out hover:bg-[#46ace8]" type="button" onClick={() => navigate("/")}>Back</button>
-                            <button className="p-4 rounded-[14px] text-[18px] bg-[#6a64ff] w-[30%] transition-all duration-300 ease-in-out hover:bg-[#46ace8]" type="submit">Login</button>
+                        {status === "Employee" && (
+                            <p className="mt-5 text-center text-sm text-slate-400">
+                                Don't have an account?{" "}
+                                <Link to={"/register"} className="text-emerald-400 transition hover:text-emerald-300">Register</Link>
+                            </p>
+                        )}
+
+                        {error && (
+                            <p className="mt-5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-center text-sm text-rose-300">
+                                {error}
+                            </p>
+                        )}
+
+                        <div className="mt-8 flex gap-3">
+                            <button className="flex-1 rounded-lg border border-emerald-400/60 py-2.5 text-sm font-medium text-emerald-400 transition hover:bg-emerald-400/10" type="button" onClick={() => navigate("/")}>Back</button>
+                            <button className="flex-1 rounded-lg bg-emerald-400 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300" type="submit">Login</button>
                         </div>
                     </form>
                 </div>
