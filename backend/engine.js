@@ -7,7 +7,7 @@ function calculateproduct(ingredients, selling_price, dtaingred) {
     const profit = selling_price - product_cost;
     const profit_unit = (profit / selling_price) * 100;
 
-    return { product_cost, profit_unit };
+    return { product_cost, profit };
 
 
 
@@ -19,15 +19,16 @@ function dataingred(ingredients, dtaingred) {
     const results = ingredients.map((ingred) => {
 
         const dtaresults = dtaingred.find(
-            (dta) => dta.ingredient_id === ingred.ingredient_id
+            (dta) => Number(dta.ingredient_id) === Number(ingred.ingredient_id)
         );
+        const unit_cost = dtaresults ? dtaresults.cost / 1000 : 0;
 
         return {
             ingredient_id: ingred.ingredient_id,
             name: ingred.name,
-            unit_cost: dtaresults.cost / 1000,
+            unit_cost: unit_cost,
             quantity: ingred.quantity,
-            totalcost: (dtaresults.cost * ingred.quantity) / 1000
+            totalcost: (unit_cost * ingred.quantity)
         };
     });
 
@@ -38,3 +39,4 @@ function dataingred(ingredients, dtaingred) {
 
     return total;
 }
+module.exports = { calculateproduct };
