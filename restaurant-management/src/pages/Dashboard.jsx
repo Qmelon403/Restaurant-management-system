@@ -1,22 +1,17 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Ferrofluid from "../assets/Ferrofluid";
+import { useAuth } from "../components/authstate";
 import "chart.js/auto";
 import { Line, Doughnut } from "react-chartjs-2";
 
-/* ---------- temporary hard-coded data ---------- */
 
-const ranges = ["Today", "7D", "30D", "12M"];
 
-const kpis = [
-    { label: "Revenue", value: "1,284,500", unit: "LKR", change: "12.4%", up: true, good: true },
-    { label: "Total expenses", value: "862,300", unit: "LKR", change: "5.1%", up: true, good: false },
-    { label: "Net profit", value: "422,200", unit: "LKR", change: "24.8%", up: true, good: true, accent: true },
-    { label: "Orders", value: "1,846", unit: "", change: "8.2%", up: true, good: true },
-];
+const ranges = ["Today", "Weekly", "Monthly", "Yearly"];
 
-const weeks = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8"];
-const revenueData = [132000, 148000, 141000, 165000, 158000, 172000, 181000, 187500];
-const expenseData = [92000, 98000, 101000, 104000, 106000, 112000, 118000, 131300];
+
+
+
+
 
 const expenseBreakdown = [
     { label: "Ingredients", pct: 52, color: "#34d399" },
@@ -42,70 +37,12 @@ const recentOrders = [
 
 const fmt = (n) => Number(n || 0).toLocaleString("en-US");
 
-/* ---------- chart configs ---------- */
+
 
 const axisColor = "#94a3b8";
 const gridColor = "rgba(255,255,255,0.06)";
 
-const lineData = {
-    labels: weeks,
-    datasets: [
-        {
-            label: "Revenue",
-            data: revenueData,
-            borderColor: "#34d399",
-            backgroundColor: "rgba(52, 211, 153, 0.12)",
-            borderWidth: 3,
-            tension: 0.4,
-            fill: true,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-        },
-        {
-            label: "Expenses",
-            data: expenseData,
-            borderColor: "#a78bfa",
-            backgroundColor: "rgba(167, 139, 250, 0.10)",
-            borderWidth: 3,
-            tension: 0.4,
-            fill: true,
-            pointRadius: 0,
-            pointHoverRadius: 5,
-        },
-    ],
-};
 
-const lineOptions = {
-    responsive: true,
-    maintainAspectRatio: false,
-    interaction: { mode: "index", intersect: false },
-    plugins: {
-        legend: { display: false },
-        tooltip: {
-            callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)} LKR`,
-            },
-        },
-    },
-    scales: {
-        x: {
-            ticks: { color: axisColor },
-            grid: { display: false },
-            border: { display: false },
-        },
-        y: {
-            min: 0,
-            max: 200000,
-            ticks: {
-                color: axisColor,
-                stepSize: 50000,
-                callback: (v) => (v === 0 ? "0" : `${v / 1000}k`),
-            },
-            grid: { color: gridColor },
-            border: { display: false },
-        },
-    },
-};
 
 const doughnutData = {
     labels: expenseBreakdown.map((e) => e.label),
@@ -130,10 +67,151 @@ const doughnutOptions = {
     },
 };
 
-/* ---------- component ---------- */
+
 
 function Dashboard() {
-    const [range, setRange] = useState("30D");
+    const { token } = useAuth();
+    const [range, setRange] = useState("Weekly");
+    const [revenues, setrevenues] = useState([]);
+    const [kpiRevenue, setKpiRevenue] = useState(0);
+    const [totalSold, setTotalSold] = useState(0);
+    const [revenueChange, setRevenueChange] = useState(0);
+    const [soldChange, setSoldChange] = useState(0);
+
+    const kpis = [
+        {
+            label: "Monthly Revenue",
+            value: kpiRevenue.toLocaleString(),
+            unit: "LKR",
+            accent: true,
+            up: revenueChange === null || revenueChange >= 0,
+            good: revenueChange === null || revenueChange >= 0,
+            change: revenueChange === null
+                ? "New"
+                : `${Math.abs(revenueChange).toFixed(1)}%`
+        },
+        {
+            label: "Total Items Sold",
+            value: totalSold.toLocaleString(),
+            unit: "Items",
+            accent: false,
+            up: soldChange === null || soldChange >= 0,
+            good: soldChange === null || soldChange >= 0,
+            change: soldChange === null
+                ? "New"
+                : `${Math.abs(soldChange).toFixed(1)}%`
+        }
+    ];
+
+
+    const weeks = revenues.map(item => item.label);
+
+    const revenueData = revenues.map(
+        item => Number(item.revenue)
+    );
+
+    useEffect(() => {
+        async function getrevenue() {
+            try {
+                const response = await fetch(
+                    `http://localhost:5000/api/revenue?range=${range}`,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                setrevenues(data.revenue);
+
+
+            }
+            catch (error) {
+                console.error("error fetching revenue:", error);
+            }
+        }
+        async function getkpis() {
+            try {
+                const kpires = await fetch(`http://localhost:5000/api/kpi`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+                if (!kpires.ok) {
+                    throw new Error(`HTTP error: ${kpires.status}`);
+                }
+                const kpi = await kpires.json();
+                setKpiRevenue(kpi.kpirevenue);
+                setTotalSold(kpi.totalsold);
+
+                setRevenueChange(kpi.revenueChange);
+                setSoldChange(kpi.soldChange);
+            }
+            catch (error) {
+                console.error("error fetching revenue:", error);
+            }
+
+        }
+        getkpis();
+        getrevenue();
+    }, [range, token]);
+
+    const lineData = {
+        labels: weeks,
+        datasets: [
+            {
+                label: "Revenue",
+                data: revenueData,
+                borderColor: "#34d399",
+                backgroundColor: "rgba(52, 211, 153, 0.12)",
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 5,
+            }
+        ],
+    };
+
+    const lineOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: (ctx) => `${ctx.dataset.label}: ${fmt(ctx.parsed.y)} LKR`,
+                },
+            },
+        },
+        scales: {
+            x: {
+                ticks: { color: axisColor },
+                grid: { display: false },
+                border: { display: false },
+            },
+            y: {
+                min: 0,
+                max: 200000,
+                ticks: {
+                    color: axisColor,
+                    stepSize: 50000,
+                    callback: (v) => (v === 0 ? "0" : `${v / 1000}k`),
+                },
+                grid: { color: gridColor },
+                border: { display: false },
+            },
+        },
+    };
+
 
     const cardClass =
         "rounded-3xl border border-white/10 bg-[#11151d]/90 p-6 backdrop-blur-md";
@@ -186,8 +264,8 @@ function Dashboard() {
                                     type="button"
                                     onClick={() => setRange(r)}
                                     className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${range === r
-                                            ? "bg-emerald-400 text-[#06140d]"
-                                            : "text-slate-400 hover:text-slate-100"
+                                        ? "bg-emerald-400 text-[#06140d]"
+                                        : "text-slate-400 hover:text-slate-100"
                                         }`}
                                 >
                                     {r}
@@ -237,10 +315,7 @@ function Dashboard() {
                                         <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                                         Revenue
                                     </span>
-                                    <span className="flex items-center gap-1.5">
-                                        <span className="h-2.5 w-2.5 rounded-full bg-violet-400" />
-                                        Expenses
-                                    </span>
+
                                 </div>
                             </div>
                             <div className="relative h-[320px] w-full min-w-0">
@@ -350,8 +425,8 @@ function Dashboard() {
                                             </p>
                                             <span
                                                 className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${o.status === "Served"
-                                                        ? "bg-emerald-500/15 text-emerald-400"
-                                                        : "bg-amber-500/15 text-amber-300"
+                                                    ? "bg-emerald-500/15 text-emerald-400"
+                                                    : "bg-amber-500/15 text-amber-300"
                                                     }`}
                                             >
                                                 {o.status}

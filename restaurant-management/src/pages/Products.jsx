@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import Ferrofluid from "../assets/Ferrofluid"
+import { useAuth } from "../components/authstate"
 
 const avatarStyles = [
     "bg-orange-500/15 text-orange-300",
@@ -16,6 +17,7 @@ const fmt = (n) =>
 const lineCost = (ing) => (ing.cost / 1000) * ing.quantity
 
 function Products() {
+    const { token } = useAuth();
     const [ingredients2, setingredients] = useState([]);
     const [Ingredients, setData] = useState([]);
     const [sellingprice, setselling] = useState("");
@@ -59,7 +61,12 @@ function Products() {
         async function getingredients() {
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/select"
+                    "http://localhost:5000/api/select",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
                 );
 
                 if (!response.ok) {
@@ -75,7 +82,7 @@ function Products() {
         }
 
         getingredients();
-    }, []);
+    }, [token]);
 
     const sendData = async (e) => {
         e.preventDefault();
@@ -84,6 +91,7 @@ function Products() {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify(products),
             });

@@ -1,31 +1,45 @@
 import { Link, useNavigate } from "react-router-dom"
 import Ferrofluid from "../assets/Ferrofluid"
 import { useState } from "react";
+import { useAuth } from "./authstate";
 
 function Login() {
     const navigate = useNavigate();
+    const { signIn } = useAuth();
     const [status, setstatus] = useState();
     const [Email, setEmail] = useState("");
     const [password, setpassword] = useState("");
     const [error, seterror] = useState("");
     const handlesubmit = async (e) => {
         e.preventDefault();
-        const response = await fetch("http://localhost:5000/api/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                email: Email,
-                password: password,
-                status: status
-            })
-        });
-        const data = await response.json();
-        if (data.success === true) {
-            navigate("/Dashboard");
+        if (!status) {
+            seterror("Choose an account type to continue.");
+            return;
         }
-        else {
-            seterror(data.message);
-        };
+
+        try {
+            const response = await fetch("http://localhost:5000/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: Email,
+                    password,
+                    status
+                })
+            });
+            const data = await response.json();
+
+            if (!response.ok || !data.success || !data.token) {
+                seterror(data.message || "Unable to log in.");
+                return;
+            }
+
+            signIn(data.token, data.user);
+            navigate(data.user.status === "Employee" ? "/employee" : "/Dashboard");
+        } catch (requestError) {
+            console.error("Login request failed:", requestError);
+            seterror("Unable to reach the server. Please try again.");
+        }
     };
 
     const inputClass =

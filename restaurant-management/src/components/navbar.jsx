@@ -1,9 +1,22 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "./authstate";
 
 function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
     const navigate = useNavigate();
+    const { user, signOut } = useAuth();
+    const links = user?.status === "Admin"
+        ? [
+            { path: "/Account", label: "Account" },
+            { path: "/Dashboard", label: "Dashboard" },
+            { path: "/Calculator", label: "Calculator" },
+            { path: "/Products", label: "Products" }
+        ]
+        : [
+            { path: "/employee", label: "Employee" },
+            { path: "/employeeacnt", label: "Employee Account" }
+        ];
 
     return (
         <nav className="relative z-[9999] bg-[#06030e] text-white">
@@ -40,21 +53,11 @@ function Navbar() {
 
                     <ul className="flex flex-col md:flex-row gap-6 p-6 md:p-0">
 
-                        <li>
-                            <Link to="/Account">Account</Link>
-                        </li>
-
-                        <li>
-                            <Link to="/Dashboard">Dashboard</Link>
-                        </li>
-
-                        <li>
-                            <Link to="/Calculator">Calculator</Link>
-                        </li>
-
-                        <li>
-                            <Link to="/Products">Products</Link>
-                        </li>
+                        {links.map((link) => (
+                            <li key={link.path}>
+                                <Link to={link.path}>{link.label}</Link>
+                            </li>
+                        ))}
 
                     </ul>
 
@@ -69,7 +72,10 @@ function Navbar() {
                         `}
                     >
                         <button
-                            onClick={() => navigate("/")}
+                            onClick={() => {
+                                signOut();
+                                navigate("/");
+                            }}
                             className="
                                 w-full
                                 text-[#040105]
@@ -83,7 +89,7 @@ function Navbar() {
                                 duration-300
                             "
                         >
-                            Login
+                            Logout
                         </button>
                     </div>
 
